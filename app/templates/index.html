@@ -1,0 +1,232 @@
+{% extends "base.html" %}
+{% block title %}ReadRoom — Your Mood, Your Books{% endblock %}
+
+{% block head %}
+<style>
+  /* ── Hero ── */
+  .hero {
+    text-align: center;
+    padding: 4rem 1rem 3rem;
+    background: linear-gradient(160deg, #fce4ec 0%, #fff0f5 60%, #fce4ec 100%);
+    border-radius: 24px;
+    margin-bottom: 3rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '🌸';
+    position: absolute; top: -10px; left: 5%; font-size: 5rem; opacity: .08;
+  }
+  .hero::after {
+    content: '📚';
+    position: absolute; bottom: -10px; right: 5%; font-size: 5rem; opacity: .08;
+  }
+  .hero-eyebrow {
+    font-size: .8rem; font-weight: 700; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--pink-mid); margin-bottom: .8rem;
+  }
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3.4rem);
+    color: var(--text-dark);
+    line-height: 1.25;
+    margin-bottom: 1rem;
+  }
+  .hero h1 em { color: var(--pink-mid); font-style: italic; }
+  .hero p { color: var(--text-mid); font-size: 1.05rem; max-width: 520px; margin: 0 auto 2rem; line-height: 1.7; }
+
+  /* ── Mood form ── */
+  .mood-form {
+    display: flex; gap: .6rem; max-width: 560px; margin: 0 auto;
+    flex-wrap: wrap; justify-content: center;
+  }
+  .mood-form input {
+    flex: 1; min-width: 260px;
+    padding: .85rem 1.2rem;
+    border: 2px solid var(--pink-soft);
+    border-radius: 50px;
+    font-size: 1rem;
+    font-family: 'Lato', sans-serif;
+    background: var(--white);
+    color: var(--text-dark);
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .mood-form input:focus { border-color: var(--pink-mid); box-shadow: 0 0 0 3px rgba(233,30,140,.1); }
+  .mood-form input::placeholder { color: var(--text-light); }
+  .btn-primary {
+    background: linear-gradient(135deg, #f06292, #e91e8c);
+    color: var(--white);
+    border: none; border-radius: 50px;
+    padding: .85rem 2rem;
+    font-size: 1rem; font-weight: 700; font-family: 'Lato', sans-serif;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(233,30,140,.3);
+    transition: transform .15s, box-shadow .15s;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(233,30,140,.4); }
+
+  /* ── Mood chips ── */
+  .mood-chips { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center; margin-top: 1.2rem; }
+  .chip {
+    background: var(--white);
+    border: 1.5px solid var(--pink-soft);
+    border-radius: 20px;
+    padding: .35rem .9rem;
+    font-size: .82rem;
+    color: var(--text-mid);
+    cursor: pointer;
+    transition: background .2s, border-color .2s, color .2s;
+  }
+  .chip:hover { background: var(--pink-soft); border-color: var(--pink-mid); color: var(--pink-deep); }
+
+  /* ── Section title ── */
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    color: var(--text-dark);
+    margin-bottom: 1.4rem;
+    display: flex; align-items: center; gap: .5rem;
+  }
+
+  /* ── Book grid ── */
+  .book-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1.4rem; }
+  .book-card {
+    background: var(--white);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 2px 12px var(--shadow);
+    transition: transform .2s, box-shadow .2s;
+    text-decoration: none;
+    color: inherit;
+    display: flex; flex-direction: column;
+  }
+  .book-card:hover { transform: translateY(-4px); box-shadow: 0 8px 24px var(--shadow); }
+  .book-cover {
+    height: 180px;
+    background: linear-gradient(135deg, #f8bbd0, #f48fb1);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 3rem;
+  }
+  .book-info { padding: 1rem; flex: 1; display: flex; flex-direction: column; gap: .3rem; }
+  .book-title { font-family: 'Playfair Display', serif; font-size: 1rem; font-weight: 600; color: var(--text-dark); line-height: 1.3; }
+  .book-author { font-size: .82rem; color: var(--text-light); }
+  .book-genre { margin-top: auto; padding-top: .5rem; }
+
+  /* ── Results ── */
+  .results-section { margin-top: 2.5rem; }
+  .result-card {
+    background: var(--white);
+    border-radius: 16px;
+    padding: 1.2rem 1.4rem;
+    margin-bottom: 1rem;
+    box-shadow: 0 2px 12px var(--shadow);
+    display: flex; align-items: flex-start; gap: 1.2rem;
+    border-left: 4px solid var(--pink-soft);
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .result-card:hover { border-left-color: var(--pink-mid); box-shadow: 0 4px 20px var(--shadow); }
+  .result-cover {
+    width: 54px; height: 72px; flex-shrink: 0;
+    background: linear-gradient(135deg, #f8bbd0, #f48fb1);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.6rem;
+  }
+  .result-body { flex: 1; }
+  .result-title { font-family: 'Playfair Display', serif; font-size: 1.05rem; font-weight: 600; color: var(--text-dark); }
+  .result-author { font-size: .82rem; color: var(--text-light); margin-bottom: .4rem; }
+  .result-desc { font-size: .88rem; color: var(--text-mid); line-height: 1.6; }
+  .score-badge {
+    background: linear-gradient(135deg, #f8bbd0, #f48fb1);
+    color: var(--pink-deep);
+    font-weight: 700; font-size: .78rem;
+    padding: .25rem .7rem; border-radius: 20px;
+    white-space: nowrap; align-self: flex-start;
+  }
+
+  .empty-state { text-align: center; padding: 3rem 1rem; color: var(--text-light); }
+  .empty-state .emoji { font-size: 3rem; margin-bottom: .8rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero -->
+<section class="hero">
+  <p class="hero-eyebrow">✨ NLP-Powered Book Recommendations</p>
+  <h1>Find your next read <em>by mood</em></h1>
+  <p>Describe how you're feeling or what kind of story you're craving — our AI matches you with the perfect book.</p>
+
+  <form class="mood-form" method="GET" action="/mood">
+    <input type="text" name="mood" id="moodInput"
+           placeholder="e.g. sad and need comfort, happy and adventurous…"
+           value="{{ mood or '' }}" autocomplete="off"/>
+    <button class="btn-primary" type="submit">Find My Books 🌸</button>
+  </form>
+
+  <div class="mood-chips">
+    {% for chip in ["cozy & magical", "dark academia", "slow burn romance", "adventurous epic", "motivational & uplifting", "mysterious & atmospheric", "feel-good wholesome", "thought-provoking"] %}
+    <span class="chip" onclick="document.getElementById('moodInput').value='{{ chip }}'; this.closest('form') || document.querySelector('.mood-form').submit()">{{ chip }}</span>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- Results -->
+{% if results %}
+<section class="results-section">
+  <h2 class="section-title">📖 Books for "{{ mood }}"</h2>
+  {% for r in results %}
+  <div class="result-card">
+    <div class="result-cover">📚</div>
+    <div class="result-body">
+      <div class="result-title">{{ r.title }}</div>
+      <div class="result-author">by {{ r.author }}</div>
+      <div class="result-desc">{{ r.description[:180] }}{% if r.description|length > 180 %}…{% endif %}</div>
+      <div style="margin-top:.5rem; display:flex; gap:.5rem; align-items:center; flex-wrap:wrap;">
+        {% if r.genre %}<span class="tag">{{ r.genre }}</span>{% endif %}
+      </div>
+    </div>
+    <div class="score-badge">{{ "%.0f"|format(r.similarity_score * 100) }}% match</div>
+  </div>
+  {% endfor %}
+</section>
+
+{% elif mood %}
+<div class="empty-state">
+  <div class="emoji">🔍</div>
+  <p>No matches found for "<strong>{{ mood }}</strong>". Try a different vibe!</p>
+</div>
+
+{% else %}
+<!-- Default book grid -->
+<section>
+  <h2 class="section-title">📚 In the Library</h2>
+  <div class="book-grid">
+    {% for book in books %}
+    <a class="book-card" href="/books/{{ book.id }}">
+      <div class="book-cover">📖</div>
+      <div class="book-info">
+        <div class="book-title">{{ book.title }}</div>
+        <div class="book-author">{{ book.author }}</div>
+        <div class="book-genre">
+          {% if book.genre %}<span class="tag">{{ book.genre }}</span>{% endif %}
+        </div>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Mood chip click fills the input and submits
+  document.querySelectorAll('.chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.getElementById('moodInput').value = chip.textContent;
+      document.querySelector('.mood-form').submit();
+    });
+  });
+</script>
+{% endblock %}

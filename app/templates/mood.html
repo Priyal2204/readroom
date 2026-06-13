@@ -1,0 +1,252 @@
+{% extends "base.html" %}
+{% block title %}Mood Search — ReadRoom{% endblock %}
+
+{% block head %}
+<style>
+  /* Search bar */
+  .search-section {
+    background: linear-gradient(160deg, #fce4ec 0%, #fff0f5 60%, #fce4ec 100%);
+    border-radius: 24px; padding: 2.8rem 2rem 2.2rem;
+    text-align: center; margin-bottom: 2.5rem;
+  }
+  .search-section h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.6rem, 4vw, 2.4rem);
+    color: var(--text-dark); margin-bottom: .5rem;
+  }
+  .search-section h1 em { color: var(--pink-mid); font-style: italic; }
+  .search-section p { color: var(--text-mid); margin-bottom: 1.6rem; font-size: .97rem; }
+
+  .mood-form { display: flex; gap: .6rem; max-width: 600px; margin: 0 auto; flex-wrap: wrap; justify-content: center; }
+  .mood-form input {
+    flex: 1; min-width: 280px;
+    padding: .85rem 1.4rem; border: 2px solid var(--pink-soft); border-radius: 50px;
+    font-size: 1rem; font-family: 'Lato', sans-serif; background: var(--white);
+    color: var(--text-dark); outline: none; transition: border-color .2s, box-shadow .2s;
+  }
+  .mood-form input:focus { border-color: var(--pink-mid); box-shadow: 0 0 0 3px rgba(233,30,140,.1); }
+  .mood-form input::placeholder { color: var(--text-light); }
+  .btn-primary {
+    background: linear-gradient(135deg, #f06292, #e91e8c);
+    color: #fff; border: none; border-radius: 50px;
+    padding: .85rem 2rem; font-size: 1rem; font-weight: 700;
+    font-family: 'Lato', sans-serif; cursor: pointer;
+    box-shadow: 0 4px 14px rgba(233,30,140,.3);
+    transition: transform .15s, box-shadow .15s;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(233,30,140,.4); }
+
+  /* Mood chips */
+  .mood-chips { display: flex; flex-wrap: wrap; gap: .45rem; justify-content: center; margin-top: 1.2rem; }
+  .chip {
+    background: var(--white); border: 1.5px solid var(--pink-soft); border-radius: 20px;
+    padding: .3rem .85rem; font-size: .82rem; color: var(--text-mid);
+    cursor: pointer; transition: background .2s, border-color .2s, color .2s;
+  }
+  .chip:hover { background: var(--pink-soft); border-color: var(--pink-mid); color: var(--pink-deep); }
+
+  /* Section header */
+  .section-header {
+    display: flex; align-items: center; gap: .7rem;
+    margin-bottom: 1.2rem; margin-top: 2rem;
+  }
+  .section-header h2 { font-family: 'Playfair Display', serif; font-size: 1.5rem; color: var(--text-dark); }
+  .badge {
+    font-size: .72rem; font-weight: 700; letter-spacing: .5px; text-transform: uppercase;
+    padding: .25rem .75rem; border-radius: 20px;
+  }
+  .badge-local { background: var(--pink-pale); color: var(--pink-deep); border: 1px solid var(--pink-soft); }
+  .badge-web   { background: #e8f5e9; color: #2e7d32; border: 1px solid #c8e6c9; }
+
+  /* Result cards — local */
+  .result-card {
+    background: var(--white); border-radius: 16px;
+    padding: 1.1rem 1.3rem; margin-bottom: .9rem;
+    box-shadow: 0 2px 12px var(--shadow);
+    display: flex; align-items: flex-start; gap: 1.1rem;
+    border-left: 4px solid var(--pink-soft);
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .result-card:hover { border-left-color: var(--pink-mid); box-shadow: 0 4px 20px var(--shadow); }
+  .result-cover-placeholder {
+    width: 52px; height: 70px; flex-shrink: 0;
+    background: linear-gradient(135deg, #f8bbd0, #f48fb1);
+    border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;
+  }
+  .result-cover-img {
+    width: 52px; height: 70px; flex-shrink: 0;
+    border-radius: 6px; object-fit: cover;
+    box-shadow: 0 2px 8px var(--shadow);
+  }
+  .result-body { flex: 1; }
+  .result-title { font-family: 'Playfair Display', serif; font-size: 1.02rem; font-weight: 600; color: var(--text-dark); }
+  .result-author { font-size: .82rem; color: var(--text-light); margin-bottom: .35rem; }
+  .result-desc { font-size: .86rem; color: var(--text-mid); line-height: 1.6; }
+  .result-meta { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; margin-top: .5rem; }
+
+  .score-badge {
+    background: linear-gradient(135deg, #f8bbd0, #f48fb1);
+    color: var(--pink-deep); font-weight: 700; font-size: .75rem;
+    padding: .2rem .65rem; border-radius: 20px; white-space: nowrap; align-self: flex-start;
+  }
+  .tag {
+    display: inline-block; background: var(--pink-pale); color: var(--pink-deep);
+    border: 1px solid var(--pink-soft); border-radius: 20px;
+    padding: 2px 10px; font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .3px;
+  }
+  .rating-tag { background: #fff8e1; color: #f57f17; border-color: #ffe082; }
+  .buy-link {
+    font-size: .78rem; color: var(--pink-mid); text-decoration: none; font-weight: 700;
+  }
+  .buy-link:hover { color: var(--pink-deep); text-decoration: underline; }
+
+  /* Internet grid */
+  .internet-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1.3rem; }
+  .inet-card {
+    background: var(--white); border-radius: 16px; overflow: hidden;
+    box-shadow: 0 2px 12px var(--shadow);
+    display: flex; flex-direction: column;
+    transition: transform .2s, box-shadow .2s;
+    text-decoration: none; color: inherit;
+  }
+  .inet-card:hover { transform: translateY(-4px); box-shadow: 0 8px 24px var(--shadow); }
+  .inet-cover {
+    height: 180px; background: linear-gradient(135deg, #fce4ec, #f8bbd0, #f48fb1);
+    display: flex; align-items: center; justify-content: center; overflow: hidden;
+  }
+  .inet-cover img { width: 100%; height: 100%; object-fit: cover; }
+  .inet-cover-placeholder { font-size: 3rem; }
+  .inet-info { padding: .9rem 1rem 1rem; flex: 1; display: flex; flex-direction: column; gap: .25rem; }
+  .inet-title { font-family: 'Playfair Display', serif; font-size: .95rem; font-weight: 600; color: var(--text-dark); line-height: 1.3; }
+  .inet-author { font-size: .78rem; color: var(--text-light); }
+  .inet-desc { font-size: .78rem; color: var(--text-mid); line-height: 1.5; margin-top: .3rem; }
+  .inet-footer { margin-top: auto; padding-top: .6rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .3rem; }
+
+  .empty-state { text-align: center; padding: 3rem 1rem; color: var(--text-light); }
+  .empty-state .emoji { font-size: 3rem; margin-bottom: .8rem; }
+
+  .divider { border: none; border-top: 1.5px solid var(--pink-pale); margin: 2rem 0; }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Search -->
+<section class="search-section">
+  <h1>How are you <em>feeling</em> today? 🌸</h1>
+  <p>Type your mood, emotion, or vibe — we'll find books from your library <strong>and</strong> across the internet.</p>
+  <form class="mood-form" method="POST" action="/mood">
+    <input type="text" name="mood" id="moodInput"
+           placeholder="e.g. sad and need comfort, happy and adventurous…"
+           value="{{ mood or '' }}" autocomplete="off"/>
+    <button class="btn-primary" type="submit">Find Books 🌸</button>
+  </form>
+  <div class="mood-chips">
+    {% for chip in [
+        "😢 sad", "😔 depressed", "😊 happy", "😰 anxious",
+        "🥰 romantic", "😤 angry", "🌙 lonely", "✨ magical",
+        "🌿 cozy", "🔥 adventurous", "🧠 intellectual", "💫 hopeful"
+    ] %}
+    <span class="chip" data-mood="{{ chip }}">{{ chip }}</span>
+    {% endfor %}
+  </div>
+</section>
+
+{% if mood %}
+
+  <!-- Local NLP Results -->
+  <div class="section-header">
+    <h2>📚 From Your Library</h2>
+    <span class="badge badge-local">NLP Semantic Match</span>
+  </div>
+
+  {% if local_results %}
+    {% for r in local_results %}
+    <div class="result-card">
+      <div class="result-cover-placeholder">📖</div>
+      <div class="result-body">
+        <div class="result-title">{{ r.title }}</div>
+        <div class="result-author">by {{ r.author }}</div>
+        {% if r.description %}
+        <div class="result-desc">{{ r.description[:200] }}{% if r.description|length > 200 %}…{% endif %}</div>
+        {% endif %}
+        <div class="result-meta">
+          {% if r.genre %}<span class="tag">{{ r.genre }}</span>{% endif %}
+          {% if r.rating %}<span class="tag rating-tag">★ {{ r.rating }}</span>{% endif %}
+          <a href="/books/{{ r.id }}">View details →</a>
+        </div>
+      </div>
+      <div class="score-badge">{{ "%.0f"|format(r.similarity_score * 100) }}% match</div>
+    </div>
+    {% endfor %}
+  {% else %}
+    <div class="empty-state">
+      <div class="emoji">📭</div>
+      <p>No local matches yet — try adding more books or building embeddings.</p>
+    </div>
+  {% endif %}
+
+  <hr class="divider"/>
+
+  <!-- Internet Results -->
+  <div class="section-header">
+    <h2>🌐 Recommended From the Internet</h2>
+    <span class="badge badge-web">Google Books</span>
+  </div>
+
+  {% if internet_results %}
+  <div class="internet-grid">
+    {% for book in internet_results %}
+    <a class="inet-card" href="{{ book.buy_link or '#' }}" target="_blank" rel="noopener">
+      <div class="inet-cover">
+        {% if book.cover_image %}
+          <img src="{{ book.cover_image }}" alt="{{ book.title }}" loading="lazy"/>
+        {% else %}
+          <span class="inet-cover-placeholder">📚</span>
+        {% endif %}
+      </div>
+      <div class="inet-info">
+        <div class="inet-title">{{ book.title }}</div>
+        <div class="inet-author">by {{ book.author }}</div>
+        {% if book.description %}
+        <div class="inet-desc">{{ book.description[:120] }}{% if book.description|length > 120 %}…{% endif %}</div>
+        {% endif %}
+        <div class="inet-footer">
+          {% if book.genre %}<span class="tag">{{ book.genre[:25] }}</span>{% endif %}
+          {% if book.rating %}<span class="tag rating-tag">★ {{ book.rating }}</span>{% endif %}
+          {% if book.buy_link %}
+          <span style="font-size:.72rem; color:var(--pink-mid); font-weight:700;">View on Google Books ↗</span>
+          {% endif %}
+        </div>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+    <div class="empty-state">
+      <div class="emoji">🌐</div>
+      <p>Couldn't reach the internet right now. Check your connection and try again.</p>
+    </div>
+  {% endif %}
+
+{% else %}
+  <!-- No mood entered yet -->
+  <div class="empty-state">
+    <div class="emoji">🌸</div>
+    <p>Tell us how you're feeling and we'll find the perfect book for your mood.</p>
+  </div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.querySelectorAll('.chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      // strip emoji prefix for cleaner search
+      const raw = chip.dataset.mood || chip.textContent;
+      const mood = raw.replace(/^[\p{Emoji}\s]+/u, '').trim();
+      document.getElementById('moodInput').value = mood;
+      document.querySelector('.mood-form').submit();
+    });
+  });
+</script>
+{% endblock %}

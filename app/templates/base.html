@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}ReadRoom{% endblock %}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --pink-deep:    #c2185b;
+      --pink-mid:     #e91e8c;
+      --pink-soft:    #f8bbd0;
+      --pink-pale:    #fce4ec;
+      --pink-blush:   #fff0f5;
+      --pink-card:    #fff5f8;
+      --text-dark:    #3b1a2e;
+      --text-mid:     #7b3f5e;
+      --text-light:   #b07090;
+      --white:        #ffffff;
+      --shadow:       rgba(194, 24, 91, 0.12);
+    }
+
+    body {
+      font-family: 'Lato', sans-serif;
+      background: var(--pink-blush);
+      color: var(--text-dark);
+      min-height: 100vh;
+    }
+
+    /* ── Nav ── */
+    nav {
+      background: linear-gradient(135deg, #f48fb1 0%, #f06292 50%, #e91e8c 100%);
+      padding: 0 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      box-shadow: 0 2px 16px var(--shadow);
+    }
+    .nav-brand {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.6rem;
+      color: var(--white);
+      text-decoration: none;
+      letter-spacing: 1px;
+    }
+    .nav-brand span { font-style: italic; opacity: .85; }
+    .nav-links a {
+      color: rgba(255,255,255,.9);
+      text-decoration: none;
+      margin-left: 1.5rem;
+      font-size: .9rem;
+      font-weight: 700;
+      letter-spacing: .5px;
+      transition: opacity .2s;
+    }
+    .nav-links a:hover { opacity: .7; }
+
+    /* ── Main ── */
+    main { max-width: 1100px; margin: 0 auto; padding: 2.5rem 1.5rem 4rem; }
+
+    /* ── Flash ── */
+    .flash { background: var(--pink-soft); color: var(--pink-deep); border-left: 4px solid var(--pink-deep);
+             padding: .8rem 1.2rem; border-radius: 8px; margin-bottom: 1.5rem; font-size: .9rem; }
+
+    /* ── Utility ── */
+    .tag {
+      display: inline-block;
+      background: var(--pink-pale);
+      color: var(--pink-deep);
+      border: 1px solid var(--pink-soft);
+      border-radius: 20px;
+      padding: 2px 10px;
+      font-size: .72rem;
+      font-weight: 700;
+      letter-spacing: .4px;
+      text-transform: uppercase;
+    }
+
+    footer {
+      text-align: center;
+      padding: 2rem;
+      color: var(--text-light);
+      font-size: .8rem;
+    }
+    footer span { color: var(--pink-mid); }
+  </style>
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <nav>
+    <a class="nav-brand" href="/">Read<span>Room</span> 🌸</a>
+    <div class="nav-links">
+      <a href="/">Home</a>
+      <a href="/mood">Mood Search</a>
+      <a href="/books">Browse</a>
+    </div>
+  </nav>
+
+  <main>
+    {% with messages = get_flashed_messages() %}
+      {% for msg in messages %}<div class="flash">{{ msg }}</div>{% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer>made with <span>♥</span> for readers &nbsp;·&nbsp; ReadRoom © 2026</footer>
+</body>
+</html>
